@@ -9,6 +9,6 @@ public interface IBusService
     /// <param name="event">The event instance to publish. Cannot be null.</param>
     /// <param name="cancellationToken">A cancellation token that can be used to cancel the publish operation.</param>
     /// <returns>A task that represents the asynchronous publish operation.</returns>
-    Task Publish<TEvent>(TEvent @event, CancellationToken cancellationToken)
+    Task PublishAsync<TEvent>(TEvent @event, CancellationToken cancellationToken)
         where TEvent : BusEvent;
 }

@@ -14,6 +14,7 @@ public interface IAppSettingsKeyManagement
     RedisOptions RedisOptions { get; }
     SmtpEmailOptions SmtpEmailOptions { get; }
     VaultSettingOptions VaultSettingOptions { get; }
+    OtpPolicyOptions OtpPolicyOptions { get; }
 }
 
 public class AppSettingsKeyManagement(ApplicationOptions applicationOptions,
@@ -27,7 +28,8 @@ public class AppSettingsKeyManagement(ApplicationOptions applicationOptions,
                                       RabbitMqOptions rabbitMqOptions,
                                       RedisOptions redisOptions,
                                       SmtpEmailOptions smtpEmailOptions,
-                                      VaultSettingOptions vaultSettingOptions)
+                                      VaultSettingOptions vaultSettingOptions,
+                                      OtpPolicyOptions otpPolicyOptions)
     : IAppSettingsKeyManagement
 {
     public ApplicationOptions ApplicationOptions => applicationOptions;
@@ -53,4 +55,6 @@ public class AppSettingsKeyManagement(ApplicationOptions applicationOptions,
     public SmtpEmailOptions SmtpEmailOptions => smtpEmailOptions;
 
     public VaultSettingOptions VaultSettingOptions => vaultSettingOptions;
+
+    public OtpPolicyOptions OtpPolicyOptions => otpPolicyOptions;
 }

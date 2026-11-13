@@ -1,4 +1,4 @@
-﻿namespace Archetype.Infrastructure.Behaviors;
+namespace Archetype.Infrastructure.Behaviors;
 
 public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>

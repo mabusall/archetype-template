@@ -2,9 +2,9 @@
 
 public static class FluentValidationExtension
 {
-    public static ValidationFailure Error(string propertyName,
-                                          string propertyValue,
-                                          string errorMessage)
+    public static ValidationFailure RuleFailure(string propertyName,
+                                                string propertyValue,
+                                                string errorMessage)
     {
         return new ValidationFailure(propertyName, errorMessage)
         {

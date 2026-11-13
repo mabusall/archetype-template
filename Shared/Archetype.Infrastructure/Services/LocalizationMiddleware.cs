@@ -22,7 +22,7 @@ public class LocalizationMiddleware(RequestDelegate next)
         if (language.Contains('-'))
             language = language.Split('-')[0]; // Use only the primary language subtag
 
-        // check what is the current language
+        // check what is the requested language
         string currentLanguage = Thread
             .CurrentThread
             .CurrentCulture

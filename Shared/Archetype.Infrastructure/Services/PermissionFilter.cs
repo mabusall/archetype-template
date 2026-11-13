@@ -10,10 +10,9 @@ public class PermissionFilter(int[] requiredPermissions) : IEndpointFilter
             HttpContext httpContext = context.HttpContext;
 
             // Retrieve user claims or permissions (adjust based on your authentication setup)
-            List<int> userPermissions = httpContext.User.Claims
+            List<int> userPermissions = [.. httpContext.User.Claims
                 .Where(c => c.Type == "Permission")
-                .Select(c => int.Parse(c.Value))
-                .ToList();
+                .Select(c => int.Parse(c.Value))];
 
             // Check if the user has all required permissions
             if (!requiredPermissions.All(permissions => userPermissions.Contains(permissions)))

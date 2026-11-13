@@ -25,4 +25,5 @@ public class ApplicationOptions
     public string[] SupportedLanguages { get; set; } = [];
     public required string DbConnection { get; set; }
     public required DatabaseProviderType DbProviderType { get; set; }
+    public required string WebPortalUrl { get; set; }
 }

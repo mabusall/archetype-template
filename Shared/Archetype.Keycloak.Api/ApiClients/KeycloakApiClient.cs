@@ -1,4 +1,4 @@
-﻿namespace Archetype.Keycloak.Api.ApiClients;
+namespace Archetype.Keycloak.Api.ApiClients;
 
 public class KeycloakApiClient
 {
@@ -149,13 +149,14 @@ public class KeycloakRealmClient(HttpClient httpClient,
         // prepare create user body
         var createUserBody = new
         {
-            enabled = false,
+            enabled = command.IsActive,
             emailVerified = false,
             username = command.UserName,
             email = command.Email,
             firstName = command.FirstName,
             lastName = command.LastName,
-            credentials = new[]
+            groups = command.Groups,
+            credentials = command.Password is null ? null : new[]
             {
                 new
                 {
@@ -226,7 +227,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
 
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("FlixHubCli");
+        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
         string url = string.Format(options.EndPoints.TokenExchange, clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -312,7 +313,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("FlixHubCli");
+        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
         string url = string.Format(options!.EndPoints.Introspect, clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -404,7 +405,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("FlixHubCli");
+        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
         string url = string.Format($"{options.EndPoints.TokenExchange}", clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -437,7 +438,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("FlixHubCli");
+        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
         string url = string.Format(options.EndPoints.LogoutUser, clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -463,7 +464,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("FlixHubCli");
+        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
         string url = string.Format(options.EndPoints.TokenExchange, clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {

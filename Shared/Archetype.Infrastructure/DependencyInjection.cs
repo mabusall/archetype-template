@@ -47,8 +47,9 @@ public static class DependencyInjection
         ApiKeyFilter.ApiKey = applicationOptions.ApiKey;
 
         // load required keys in order to use it throwgh all application life cycle
-        DataProtectionProviderExtention.Initialize(applicationOptions.PublicKey,
-                                                   applicationOptions.PrivateKey);
+        DataProtectionProviderExtention.Initialize(applicationOptions.PublicKey, applicationOptions.PrivateKey);
+
+        builder.Services.AddSingleton<IOtpEmailCodeProtector>(sp => new OtpEmailCodeProtector(applicationOptions.PrivateKey));
 
         // Register OpenAPI with versioning and custom schema transformations
         builder.AddOpenApiSchema();
@@ -176,10 +177,9 @@ public static class DependencyInjection
             .Get<CorsConfigurationOptions>()
             ?? throw new InvalidOperationException($"Missing configuration section '{CorsConfigurationOptions.ConfigurationKey}'.");
 
-        List<CultureInfo> supportedCultures = applicationOptions
+        List<CultureInfo> supportedCultures = [.. applicationOptions
             .SupportedLanguages
-            .Select(language => new CultureInfo(language))
-            .ToList();
+            .Select(language => new CultureInfo(language))];
 
         RequestLocalizationOptions localizationOptions = new()
         {
@@ -200,7 +200,6 @@ public static class DependencyInjection
             .UseHttpsRedirection()
 
             // 3. Correlation ID (for logging/tracing throughout the pipeline)
-            // some fixes by Mohammed Al Turaif
             .UseCorrelationId()
 
             // 4. Global exception handler (MUST be early to catch all exceptions)
@@ -340,7 +339,7 @@ public static class DependencyInjection
                      // 3. COLLAPSE FLAGS-BASED TYPE UNIONS → SIMPLE SCALARS
                      // JsonSchemaType is [Flags]. .NET 10 emits int/long as Integer|String,
                      // double as Number|String. Strip String and Null flags.
-                     if (schema.Type.HasValue)
+                     if (schema.Type is not null)
                      {
                          JsonSchemaType t = schema.Type.Value;
                          bool hasNumeric = t.HasFlag(JsonSchemaType.Integer) || t.HasFlag(JsonSchemaType.Number);
@@ -1287,6 +1286,9 @@ public static class DependencyInjection
         VaultSettingOptions? vaultSettingOptions = configuration
             .GetSection(VaultSettingOptions.ConfigurationKey)
             .Get<VaultSettingOptions>();
+        OtpPolicyOptions? otpPolicyOptions = configuration
+            .GetSection(OtpPolicyOptions.ConfigurationKey)
+            .Get<OtpPolicyOptions>();
 
         if (applicationOptions is null ||
             azurBlobServiceOptions is null ||
@@ -1298,9 +1300,15 @@ public static class DependencyInjection
             rabbitMqOptions is null ||
             redisOptions is null ||
             smtpEmailOptions is null ||
-            vaultSettingOptions is null)
+            vaultSettingOptions is null ||
+            otpPolicyOptions is null)
         {
             throw new InvalidOperationException("One or more configuration sections are missing or invalid.");
+        }
+
+        if (otpPolicyOptions.IssueCooldownSeconds < otpPolicyOptions.LifetimeSeconds)
+        {
+            throw new InvalidOperationException("OtpPolicy:IssueCooldownSeconds must be greater than or equal to LifetimeSeconds.");
         }
 
         return new AppSettingsKeyManagement(applicationOptions,
@@ -1314,7 +1322,8 @@ public static class DependencyInjection
                                             rabbitMqOptions,
                                             redisOptions,
                                             smtpEmailOptions,
-                                            vaultSettingOptions);
+                                            vaultSettingOptions,
+                                            otpPolicyOptions);
     }
 
     private static void MapHealthChecks(this WebApplication app)

@@ -22,8 +22,8 @@ public static class DataProtectionProviderExtention
         ArgumentException.ThrowIfNullOrWhiteSpace(PublicKey);
         ArgumentException.ThrowIfNullOrWhiteSpace(SaltKey);
 
-        byte[] secretKeyByte = Encoding.UTF8.GetBytes(SaltKey);
-        byte[] publicKeyByte = Encoding.UTF8.GetBytes(PublicKey);
+        byte[] secretKeyByte = SaltKey.Get128MD5Hash();
+        byte[] publicKeyByte = PublicKey.Get256ShaHash();
         byte[] inputbyteArray = Encoding.UTF8.GetBytes(textToEncrypt);
 
         using Aes aes = Aes.Create();

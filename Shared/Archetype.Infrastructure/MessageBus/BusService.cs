@@ -8,7 +8,7 @@ public class BusService(IBus bus,
                         ICorrelationIdService correlationIdService)
     : IBusService
 {
-    public async Task Publish<TEvent>(TEvent @event,
+    public async Task PublishAsync<TEvent>(TEvent @event,
                                       CancellationToken cancellationToken)
         where TEvent : BusEvent
     {

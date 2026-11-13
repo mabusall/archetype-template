@@ -2,12 +2,12 @@
 
 public static class FileHandler
 {
-    static readonly byte[] _pNG = [137, 80, 78, 71, 13, 10, 26, 10];
-    static readonly byte[] _jPG = [255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1];
-    static readonly byte[] _jPEG = [0xFF, 0xD8, 0xFF];
-    static readonly byte[] _wEBP = Encoding.ASCII.GetBytes("RIFF\x0B\x04WEBPVP8");
-    static readonly byte[] _pDF = [0x25, 0x50, 0x44, 0x46, 0x2D];
-    static readonly byte[] _hEIC = [0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63];
+    private static readonly byte[] _pNG = [137, 80, 78, 71, 13, 10, 26, 10];
+    private static readonly byte[] _jPG = [255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1];
+    private static readonly byte[] _jPEG = [0xFF, 0xD8, 0xFF];
+    private static readonly byte[] _wEBP = Encoding.ASCII.GetBytes("RIFF\x0B\x04WEBPVP8");
+    private static readonly byte[] _pDF = [0x25, 0x50, 0x44, 0x46, 0x2D];
+    private static readonly byte[] _hEIC = [0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63];
 
     public static byte[] GetFileAsArray(IFormFile file,
                                         bool pngEncoder = true,
@@ -88,7 +88,7 @@ public static class FileHandler
 
     #region [ private ]
 
-    static bool ValidImageFormat(byte[] data)
+    private static bool ValidImageFormat(byte[] data)
     {
         bool jpegSignature = data
             .Take(_jPEG.Length)
@@ -123,7 +123,7 @@ public static class FileHandler
             webpSignature || jpgSignature || heicSignature;
     }
 
-    static bool IsPdf(byte[] data)
+    private static bool IsPdf(byte[] data)
         => data.Take(_pDF.Length).SequenceEqual(_pDF);
 
     #endregion

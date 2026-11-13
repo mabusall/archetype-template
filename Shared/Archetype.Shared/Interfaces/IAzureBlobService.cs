@@ -2,6 +2,6 @@
 
 public interface IAzureBlobService
 {
-    public Task<AzureBlobUploadResult> UploadAsync(AzureBlobUploadCommand command);
-    public Task<AzureBlobDeleteResult> DeleteAsync(AzureBlobDeleteCommand deleteRequest);
+    Task<AzureBlobUploadResult> UploadAsync(AzureBlobUploadCommand command);
+    Task<AzureBlobDeleteResult> DeleteAsync(AzureBlobDeleteCommand deleteRequest);
 }
