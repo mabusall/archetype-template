@@ -4,7 +4,7 @@
 namespace Archetype.Infrastructure.MessageBus.Migrations
 {
     [DbContext(typeof(OutBoxDbContext))]
-    [Migration("20261113155436_OutBox_Init")]
+    [Migration("20261123170429_OutBox_Init")]
     partial class OutBox_Init
     {
         /// <inheritdoc />

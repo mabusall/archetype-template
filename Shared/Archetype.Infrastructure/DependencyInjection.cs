@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.OpenApi;
+
 namespace Archetype.Infrastructure;
 
 public static class DependencyInjection
@@ -297,94 +299,92 @@ public static class DependencyInjection
             {
                 options.GroupNameFormat = "'v'VVV";
                 options.SubstituteApiVersionInUrl = true;
-            });
+            })
+            .AddOpenApi(versionedOptions =>
+            {
+                OpenApiOptions options = versionedOptions.Document;
 
-        // AddOpenApi requires IServiceCollection — start a separate chain after versioning
-        builder
-            .Services
-            .AddOpenApi(options =>
-             {
-                 options.AddSchemaTransformer((schema, context, cancellationToken) =>
-                 {
-                     // 1. ENUM HANDLING — integer-backed enums only
-                     // Skip string-backed enums (e.g. ContentStatus with "Released", "Ended")
-                     // Only process enums whose underlying type is a numeric type
-                     if (context.JsonTypeInfo.Type.IsEnum)
-                     {
-                         Type enumType = context.JsonTypeInfo.Type;
-                         Type underlyingType = Enum.GetUnderlyingType(enumType);
+                options.AddSchemaTransformer((schema, context, cancellationToken) =>
+                {
+                    // 1. ENUM HANDLING — integer-backed enums only
+                    // Skip string-backed enums (e.g. ContentStatus with "Released", "Ended")
+                    // Only process enums whose underlying type is a numeric type
+                    if (context.JsonTypeInfo.Type.IsEnum)
+                    {
+                        Type enumType = context.JsonTypeInfo.Type;
+                        Type underlyingType = Enum.GetUnderlyingType(enumType);
 
-                         if (underlyingType == typeof(byte) || underlyingType == typeof(short)
-                             || underlyingType == typeof(int) || underlyingType == typeof(long))
-                         {
-                             string[] enumNames = Enum.GetNames(enumType);
-                             IEnumerable<object> enumValues = Enum.GetValues(enumType)
-                                                 .Cast<object>()
-                                                 .Select(e => Convert.ChangeType(e, underlyingType));
+                        if (underlyingType == typeof(byte) || underlyingType == typeof(short)
+                            || underlyingType == typeof(int) || underlyingType == typeof(long))
+                        {
+                            string[] enumNames = Enum.GetNames(enumType);
+                            IEnumerable<object> enumValues = Enum.GetValues(enumType)
+                                                .Cast<object>()
+                                                .Select(e => Convert.ChangeType(e, underlyingType));
 
-                             schema.Type = JsonSchemaType.Integer;
-                             schema.Enum = [.. enumValues.Select(v => JsonValue.Create(Convert.ToInt32(v)) as JsonNode)];
+                            schema.Type = JsonSchemaType.Integer;
+                            schema.Enum = [.. enumValues.Select(v => JsonValue.Create(Convert.ToInt32(v)) as JsonNode)];
 
-                             JsonArray namesArray = [.. enumNames.Select(n => JsonValue.Create(n) as JsonNode).ToArray()];
-                             schema.Extensions ??= new Dictionary<string, IOpenApiExtension>();
-                             schema.Extensions["x-enumNames"] = new JsonNodeExtension(namesArray);
-                             schema.Description = string.Join("\n", enumNames.Zip(enumValues, (name, value) => $"{name} = {value}"));
-                         }
-                     }
+                            JsonArray namesArray = [.. enumNames.Select(n => JsonValue.Create(n) as JsonNode).ToArray()];
+                            schema.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+                            schema.Extensions["x-enumNames"] = new JsonNodeExtension(namesArray);
+                            schema.Description = string.Join("\n", enumNames.Zip(enumValues, (name, value) => $"{name} = {value}"));
+                        }
+                    }
 
-                     // 2. STRIP PATTERNS
-                     if (schema.Pattern is not null)
-                         schema.Pattern = null;
+                    // 2. STRIP PATTERNS
+                    if (schema.Pattern is not null)
+                        schema.Pattern = null;
 
-                     // 3. COLLAPSE FLAGS-BASED TYPE UNIONS → SIMPLE SCALARS
-                     // JsonSchemaType is [Flags]. .NET 10 emits int/long as Integer|String,
-                     // double as Number|String. Strip String and Null flags.
-                     if (schema.Type is not null)
-                     {
-                         JsonSchemaType t = schema.Type.Value;
-                         bool hasNumeric = t.HasFlag(JsonSchemaType.Integer) || t.HasFlag(JsonSchemaType.Number);
+                    // 3. COLLAPSE FLAGS-BASED TYPE UNIONS → SIMPLE SCALARS
+                    // JsonSchemaType is [Flags]. .NET 10 emits int/long as Integer|String,
+                    // double as Number|String. Strip String and Null flags.
+                    if (schema.Type is not null)
+                    {
+                        JsonSchemaType t = schema.Type.Value;
+                        bool hasNumeric = t.HasFlag(JsonSchemaType.Integer) || t.HasFlag(JsonSchemaType.Number);
 
-                         if (hasNumeric && t.HasFlag(JsonSchemaType.String))
-                             t &= ~JsonSchemaType.String;
+                        if (hasNumeric && t.HasFlag(JsonSchemaType.String))
+                            t &= ~JsonSchemaType.String;
 
-                         if (t.HasFlag(JsonSchemaType.Null))
-                             t &= ~JsonSchemaType.Null;
+                        if (t.HasFlag(JsonSchemaType.Null))
+                            t &= ~JsonSchemaType.Null;
 
-                         schema.Type = t;
+                        schema.Type = t;
 
-                         if (schema.Format == "int64")
-                             schema.Format = "int32";
-                     }
+                        if (schema.Format == "int64")
+                            schema.Format = "int32";
+                    }
 
-                     // 4. COLLAPSE anyOf([numeric, string]) → scalar
-                     if (schema.AnyOf is { Count: > 0 })
-                     {
-                         bool anyOfHasNumeric = schema.AnyOf.OfType<OpenApiSchema>()
-                             .Any(s => s.Type == JsonSchemaType.Integer || s.Type == JsonSchemaType.Number);
-                         bool anyOfHasString = schema.AnyOf.OfType<OpenApiSchema>()
-                             .Any(s => s.Type == JsonSchemaType.String);
-                         bool anyOfHasInteger = schema.AnyOf.OfType<OpenApiSchema>()
-                             .Any(s => s.Type == JsonSchemaType.Integer);
+                    // 4. COLLAPSE anyOf([numeric, string]) → scalar
+                    if (schema.AnyOf is { Count: > 0 })
+                    {
+                        bool anyOfHasNumeric = schema.AnyOf.OfType<OpenApiSchema>()
+                            .Any(s => s.Type == JsonSchemaType.Integer || s.Type == JsonSchemaType.Number);
+                        bool anyOfHasString = schema.AnyOf.OfType<OpenApiSchema>()
+                            .Any(s => s.Type == JsonSchemaType.String);
+                        bool anyOfHasInteger = schema.AnyOf.OfType<OpenApiSchema>()
+                            .Any(s => s.Type == JsonSchemaType.Integer);
 
-                         if (anyOfHasNumeric && anyOfHasString)
-                         {
-                             schema.AnyOf = null;
-                             schema.Type = anyOfHasInteger ? JsonSchemaType.Integer : JsonSchemaType.Number;
-                             schema.Format = anyOfHasInteger ? "int32" : null;
-                             schema.Pattern = null;
-                         }
-                     }
+                        if (anyOfHasNumeric && anyOfHasString)
+                        {
+                            schema.AnyOf = null;
+                            schema.Type = anyOfHasInteger ? JsonSchemaType.Integer : JsonSchemaType.Number;
+                            schema.Format = anyOfHasInteger ? "int32" : null;
+                            schema.Pattern = null;
+                        }
+                    }
 
-                     return Task.CompletedTask;
-                 });
+                    return Task.CompletedTask;
+                });
 
-                 // DOCUMENT TRANSFORMER:
-                 // Collapse oneOf/anyOf([$ref, null]) → plain $ref on all DTO properties.
-                 // .NET 10 emits nullable objects/enums as:
-                 //   "status": { "oneOf": [{ "type": "null" }, { "$ref": "ContentStatus" }] }
-                 // Orval wraps this in ContentDtoStatus = null | ContentStatus.
-                 // We replace the whole property value with a direct OpenApiSchemaReference.
-                 options.AddDocumentTransformer((document, context, cancellationToken) =>
+                // DOCUMENT TRANSFORMER:
+                // Collapse oneOf/anyOf([$ref, null]) → plain $ref on all DTO properties.
+                // .NET 10 emits nullable objects/enums as:
+                //   "status": { "oneOf": [{ "type": "null" }, { "$ref": "ContentStatus" }] }
+                // Orval wraps this in ContentDtoStatus = null | ContentStatus.
+                // We replace the whole property value with a direct OpenApiSchemaReference.
+                options.AddDocumentTransformer((document, context, cancellationToken) =>
                  {
                      if (document.Components?.Schemas is null)
                          return Task.CompletedTask;

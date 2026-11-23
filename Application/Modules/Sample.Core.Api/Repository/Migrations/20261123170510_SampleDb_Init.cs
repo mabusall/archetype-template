@@ -25,9 +25,9 @@ namespace Sample.Core.Api.Repository.Migrations
                     TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false, comment: "The total price of the order including VAT."),
                     OrderType = table.Column<short>(type: "smallint", nullable: false, comment: "The type of the order (Pending, Completed, Cancelled, etc.)."),
                     Uuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, comment: "Unique identifier (GUID) for external references and API queries."),
-                    Created = table.Column<DateTime>(type: "datetime2(7)", nullable: false, comment: "Date and time when the record was created."),
+                    Created = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "Date and time when the record was created."),
                     CreatedBy = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true, comment: "Username or identifier of the user who created the record."),
-                    LastModified = table.Column<DateTime>(type: "datetime2(7)", nullable: true, comment: "Date and time when the record was last modified."),
+                    LastModified = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "Date and time when the record was last modified."),
                     LastModifiedBy = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true, comment: "Username or identifier of the user who last modified the record.")
                 },
                 constraints: table =>
@@ -45,9 +45,9 @@ namespace Sample.Core.Api.Repository.Migrations
                     OrderId = table.Column<int>(type: "int", nullable: false, comment: "Foreign key to the associated order."),
                     Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false, comment: "The name or description of the order item."),
                     Uuid = table.Column<Guid>(type: "uniqueidentifier", nullable: false, comment: "Unique identifier (GUID) for external references and API queries."),
-                    Created = table.Column<DateTime>(type: "datetime2(7)", nullable: false, comment: "Date and time when the record was created."),
+                    Created = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "Date and time when the record was created."),
                     CreatedBy = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true, comment: "Username or identifier of the user who created the record."),
-                    LastModified = table.Column<DateTime>(type: "datetime2(7)", nullable: true, comment: "Date and time when the record was last modified."),
+                    LastModified = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "Date and time when the record was last modified."),
                     LastModifiedBy = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true, comment: "Username or identifier of the user who last modified the record.")
                 },
                 constraints: table =>

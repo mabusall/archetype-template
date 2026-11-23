@@ -28,10 +28,17 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app
+    .UseInfrastructureServices(true)
+    .UseSampleCoreModule();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app
+        .MapOpenApi()
+        .WithDocumentPerVersion();
+
     app.MapScalarApiReference(options =>
     {
         options
@@ -41,17 +48,13 @@ if (app.Environment.IsDevelopment())
     });
 
     // Add OpenAPI spec export endpoint for frontend teams
-    // The MapOpenApi() above already creates the endpoint at /openapi/v{documentName}.json
+    // The MapOpenApi().WithDocumentPerVersion() above creates endpoints at /openapi/v{documentName}.json
     // Frontend teams can access it at: https://localhost:5001/openapi/v1.json
     // Download with curl: curl https://localhost:5001/openapi/v1.json -o openapi.json -k
     // 
     // For production access, move MapOpenApi() outside the Development check
     // and add authentication if needed
 }
-
-app
-    .UseInfrastructureServices(true)
-    .UseSampleCoreModule();
 
 // cleanup memory stack
 MemeoryStack.Flush();
