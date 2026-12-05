@@ -49,8 +49,8 @@
 		<PackageReference Include="Serilog.Enrichers.Sensitive" Version="2.1.0" />
 		<PackageReference Include="Serilog.Exceptions" Version="8.4.0" />
 		<PackageReference Include="Serilog.Settings.Configuration" Version="[10.*,11.0.0)" />
-		<PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
-		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+		<PackageReference Include="Serilog.Sinks.Async" Version="2.2.0" />
+		<PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
 		<PackageReference Include="SharpCompress" Version="0.50.12" />
 		<PackageReference Include="Snappier" Version="1.3.3" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="[10.*,11.0.0)" />
