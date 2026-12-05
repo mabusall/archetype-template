@@ -60,7 +60,7 @@ public class KeycloakAdminClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm adminRealm = options!.GetBuiltInRealm();
-        RealmClient adminClient = options.GetBuiltInClient("AdminCli");
+        RealmClient adminClient = options.GetBuiltInClient();
         string url = string.Format(options.EndPoints.TokenExchange, adminRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -93,7 +93,7 @@ public class KeycloakAdminClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm adminRealm = options!.GetBuiltInRealm();
-        RealmClient adminClient = options.GetBuiltInClient("AdminCli");
+        RealmClient adminClient = options.GetBuiltInClient();
         string url = string.Format(options.EndPoints.LogoutUser, adminRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -227,7 +227,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
 
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
+        RealmClient customClient = options.GetCustomClient();
         string url = string.Format(options.EndPoints.TokenExchange, clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -313,7 +313,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
+        RealmClient customClient = options.GetCustomClient();
         string url = string.Format(options!.EndPoints.Introspect, clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -405,7 +405,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
+        RealmClient customClient = options.GetCustomClient();
         string url = string.Format($"{options.EndPoints.TokenExchange}", clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -438,7 +438,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
+        RealmClient customClient = options.GetCustomClient();
         string url = string.Format(options.EndPoints.LogoutUser, clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
@@ -464,7 +464,7 @@ public class KeycloakRealmClient(HttpClient httpClient,
     {
         KeycloakOptions options = appSettingsKeyManagement.KeycloakOptions;
         Realm clientRealm = options!.GetCustomRealm();
-        RealmClient customClient = options.GetCustomClient("ArchetypeCli");
+        RealmClient customClient = options.GetCustomClient();
         string url = string.Format(options.EndPoints.TokenExchange, clientRealm.Name);
         using FormUrlEncodedContent content = new(new Dictionary<string, string>
         {
