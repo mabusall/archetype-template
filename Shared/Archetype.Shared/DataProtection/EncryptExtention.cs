@@ -76,8 +76,8 @@ public static class DataProtectionProviderExtention
             case 3: incoming += "="; break;
         }
 
-        byte[] secretKeyByte = Encoding.UTF8.GetBytes(SaltKey);
-        byte[] publicKeybyte = Encoding.UTF8.GetBytes(PublicKey);
+        byte[] secretKeyByte = SaltKey.Get128MD5Hash();
+        byte[] publicKeybyte = PublicKey.Get256ShaHash();
         byte[] inputbyteArray = Convert.FromBase64String(incoming);
 
         using Aes aes = Aes.Create();
