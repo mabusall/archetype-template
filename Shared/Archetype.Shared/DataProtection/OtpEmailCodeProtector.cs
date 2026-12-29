@@ -1,10 +1,12 @@
 ﻿namespace Archetype.Shared.DataProtection;
 
-public interface IOtpEmailCodeProtector
+public interface IAesGcmProtector
 {
-    string Protect(string otpCode);
-    string Unprotect(string protectedOtpCode);
+    string Protect(string plaintext);
+    string Unprotect(string protectedPayload);
 }
+
+public interface IOtpEmailCodeProtector : IAesGcmProtector { }
 
 public sealed class OtpEmailCodeProtector(string keyMaterial) : IOtpEmailCodeProtector
 {

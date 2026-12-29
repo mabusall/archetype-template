@@ -52,6 +52,7 @@ public static class DependencyInjection
         DataProtectionProviderExtention.Initialize(applicationOptions.PublicKey, applicationOptions.PrivateKey);
 
         builder.Services.AddSingleton<IOtpEmailCodeProtector>(sp => new OtpEmailCodeProtector(applicationOptions.PrivateKey));
+        builder.Services.AddSingleton<IAesGcmProtector>(sp => sp.GetRequiredService<IOtpEmailCodeProtector>());
 
         // Register OpenAPI with versioning and custom schema transformations
         builder.AddOpenApiSchema();
